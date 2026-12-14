@@ -64,19 +64,20 @@ defmodule OpentelemetryPlug.MixProject do
       {:opentelemetry_api, "~> 1.5"},
       {:opentelemetry, "~> 1.7"},
       {:opentelemetry_semantic_conventions, "~> 1.27"},
-      {:plug, "~> 1.19"},
+      {:plug, "~> 1.20"},
       {:otel_http, "~> 0.2"},
       {:telemetry, "~> 1.4"},
       # Test dependencies
       {:mock, "~> 0.3", only: :test},
+      {:meck, "~> 1.2", only: :test, override: true},
       {:excoveralls, "~> 0.18", [only: [:dev, :test]]},
-      {:hackney, "~> 4.0", only: :test, runtime: false},
-      {:plug_cowboy, "~> 2.8", only: :test, runtime: false},
+      {:hackney, "~> 4.13", only: :test, runtime: false},
+      {:plug_cowboy, "~> 2.9", only: :test, runtime: false},
       {:ssl_verify_fun, "~> 1.1", only: :test},
-      {:sobelow, "~> 0.14", [only: [:dev, :test], runtime: false]},
+      {:sobelow, "~> 0.19", [only: [:dev, :test], runtime: false]},
       {:credo, "~> 1.7", [only: [:dev, :test], runtime: false]},
       {:dialyxir, "~> 1.4", [only: [:dev, :test], runtime: false]},
-      {:ex_doc, ">= 0.0.0", only: :dev, runtime: false}
+      {:ex_doc, "~> 0.40", only: :dev, runtime: false}
     ]
   end
 end

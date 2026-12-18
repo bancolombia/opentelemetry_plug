@@ -1,7 +1,7 @@
 defmodule OpentelemetryPlug.MixProject do
   use Mix.Project
 
-  @version "1.3.0"
+  @version "1.3.2"
 
   def project do
     [
@@ -37,7 +37,7 @@ defmodule OpentelemetryPlug.MixProject do
   end
 
   defp description() do
-    "An OpenTelemetry Plug middleware for instrumenting HTTP requests in Elixir applications using the Plug framework."
+    "An OpenTelemetry Plug middleware that uses opentelemetry_cowboy for instrumenting HTTP requests in Elixir applications using the Plug framework with cowboy server."
   end
 
   # Run "mix help compile.app" to learn about applications.
@@ -67,6 +67,8 @@ defmodule OpentelemetryPlug.MixProject do
       {:plug, "~> 1.20"},
       {:otel_http, "~> 0.2"},
       {:telemetry, "~> 1.4"},
+      {:opentelemetry_cowboy, "~> 1.0"},
+      {:opentelemetry_process_propagator, "~> 0.4"},
       # Test dependencies
       {:mock, "~> 0.3", only: :test},
       {:meck, "~> 1.2", only: :test, override: true},
@@ -74,6 +76,7 @@ defmodule OpentelemetryPlug.MixProject do
       {:hackney, "~> 4.13", only: :test, runtime: false},
       {:plug_cowboy, "~> 2.9", only: :test, runtime: false},
       {:ssl_verify_fun, "~> 1.1", only: :test},
+      {:git_hooks, "~> 0.9", only: :dev, runtime: false},
       {:sobelow, "~> 0.19", [only: [:dev, :test], runtime: false]},
       {:credo, "~> 1.7", [only: [:dev, :test], runtime: false]},
       {:dialyxir, "~> 1.4", [only: [:dev, :test], runtime: false]},

@@ -117,23 +117,16 @@ defmodule OpentelemetryPlug do
     :otel_propagator_text_map.extract(conn.req_headers)
 
     name = span_name(conn.method, "#{route}", conn.request_path)
+    Tracer.update_name(name)
 
     attributes = extract_headers(conn, :request)
-
-    Tracer.update_name(name)
     Tracer.set_attributes(attributes)
   end
 
   @doc false
   def handle_stop(_, _measurements, %{conn: conn}, _) do
-    is_error? = conn.status >= 400
-
-    if is_error? do
-      Tracer.set_status(OpenTelemetry.status(:error, ""))
-    end
-
-    extract_headers(conn, :response)
-    |> Enum.each(fn {key, value} -> Tracer.set_attribute(key, value) end)
+    attributes = extract_headers(conn, :response)
+    Tracer.set_attributes(attributes)
   end
 
   @doc false

@@ -7,7 +7,7 @@ config :git_hooks,
     pre_commit: [
       tasks: [
         {:cmd,
-         "mix format --check-formatted && mix sobelow && mix credo --strict && mix dialyzer"}
+         "mix format --check-formatted && mix sobelow && mix credo --strict && mix dialyzer && mix test"}
       ]
     ]
   ]

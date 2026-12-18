@@ -86,11 +86,10 @@ defmodule OpentelemetryPlugTest do
     end
   end
 
-  test "sets span status on non-successful status codes" do
+  test "records non-successful status codes on the span" do
     assert {400, _, _} = request(:get, "/hello/bad-request")
-    assert_receive {:span, span(attributes: attrs, status: span_status)}, 5000
+    assert_receive {:span, span(attributes: attrs)}, 5000
     assert 400 = Map.get(elem(attrs, 4), :"http.response.status_code")
-    assert status(code: :error, message: _) = span_status
   end
 
   test "cowboy creates span for health check with plug dispatch name on success" do

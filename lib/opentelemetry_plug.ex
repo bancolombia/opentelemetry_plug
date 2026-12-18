@@ -108,19 +108,6 @@ defmodule OpentelemetryPlug do
     )
   end
 
-  @spec handle_start(
-          any,
-          any,
-          %{:conn => Plug.Conn.t(), :route => any, optional(any) => any},
-          any
-        ) ::
-          :undefined
-          | {:span_ctx, non_neg_integer, non_neg_integer, integer,
-             [
-               {binary | maybe_improper_list(any, binary | []),
-                binary | maybe_improper_list(any, binary | [])}
-             ], false | true | :undefined, boolean, false | true | :undefined,
-             :undefined | {atom, any}}
   @doc false
   def handle_start(_, _measurements, %{conn: conn, route: route}, _) do
     parent_ctx = OpentelemetryProcessPropagator.fetch_parent_ctx()

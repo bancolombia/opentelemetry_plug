@@ -106,7 +106,9 @@ defmodule OpentelemetryPlugTest do
   test "sets error status on health check http error" do
     assert {500, _headers, _body} = request(:get, "/health", [{"mode", "fail"}])
 
-    assert_receive {:span, span(name: "GET /health", attributes: attrs, status: span_status)}, 5000
+    assert_receive {:span, span(name: "GET /health", attributes: attrs, status: span_status)},
+                   5000
+
     attrs_map = elem(attrs, 4)
 
     assert 500 == Map.get(attrs_map, :"http.response.status_code")

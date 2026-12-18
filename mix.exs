@@ -76,6 +76,7 @@ defmodule OpentelemetryPlug.MixProject do
       {:hackney, "~> 4.13", only: :test, runtime: false},
       {:plug_cowboy, "~> 2.9", only: :test, runtime: false},
       {:ssl_verify_fun, "~> 1.1", only: :test},
+      {:git_hooks, "~> 0.9", only: :dev, runtime: false},
       {:sobelow, "~> 0.19", [only: [:dev, :test], runtime: false]},
       {:credo, "~> 1.7", [only: [:dev, :test], runtime: false]},
       {:dialyxir, "~> 1.4", [only: [:dev, :test], runtime: false]},

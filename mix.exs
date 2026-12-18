@@ -37,7 +37,7 @@ defmodule OpentelemetryPlug.MixProject do
   end
 
   defp description() do
-    "An OpenTelemetry Plug middleware for instrumenting HTTP requests in Elixir applications using the Plug framework."
+    "An OpenTelemetry Plug middleware that uses opentelemetry_cowboy for instrumenting HTTP requests in Elixir applications using the Plug framework with cowboy server."
   end
 
   # Run "mix help compile.app" to learn about applications.
@@ -67,6 +67,8 @@ defmodule OpentelemetryPlug.MixProject do
       {:plug, "~> 1.20"},
       {:otel_http, "~> 0.2"},
       {:telemetry, "~> 1.4"},
+      {:opentelemetry_cowboy, "~> 1.0"},
+      {:opentelemetry_process_propagator, "~> 0.4"},
       # Test dependencies
       {:mock, "~> 0.3", only: :test},
       {:meck, "~> 1.2", only: :test, override: true},

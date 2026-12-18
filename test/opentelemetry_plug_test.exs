@@ -28,18 +28,14 @@ defmodule OpentelemetryPlugTest do
     :otel_batch_processor.set_exporter(:otel_exporter_pid, self())
   end
 
-  @default_attrs ~w(
+  @cowboy_attrs ~w(
     http.response.body.size
     http.response.status_code
-    client.port
     client.address
     http.request.method
-    http.route
-    network.local.address
-    network.protocol.name
     network.protocol.version
     network.peer.address
-    network.transport
+    network.peer.port
     server.address
     server.port
     url.path
@@ -52,10 +48,10 @@ defmodule OpentelemetryPlugTest do
              request(:get, "/hello/world", [{"x-sre-trace", "VALUE"}])
 
     assert List.keymember?(headers, "traceparent", 0)
-    assert_receive {:span, span(name: "/hello/:foo", attributes: attrs)}, 5000
+    assert_receive {:span, span(name: "GET /hello/:foo", attributes: attrs)}, 5000
     attrs_map = elem(attrs, 4)
 
-    for attr <- @default_attrs do
+    for attr <- @cowboy_attrs do
       assert Map.has_key?(attrs_map, attr)
     end
 
@@ -97,30 +93,37 @@ defmodule OpentelemetryPlugTest do
     assert status(code: :error, message: _) = span_status
   end
 
-  test "ignored route should be included when http error" do
-    assert {500, _headers, _body} = request(:get, "/health", [{"mode", "fail"}])
-
-    assert_receive {:span, span(attributes: attrs)}, 5000
-    attrs_map = elem(attrs, 4)
-
-    assert 500 == Map.get(attrs_map, :"http.response.status_code")
-    assert "/health" == Map.get(attrs_map, :"http.route")
-  end
-
-  test "ignored route should be included when crash error" do
-    assert {500, _headers, _body} = request(:get, "/health", [{"mode", "error"}])
-
-    assert_receive {:span, span(attributes: attrs)}, 5000
-    attrs_map = elem(attrs, 4)
-
-    assert 500 == Map.get(attrs_map, :"http.response.status_code")
-    assert "/health" == Map.get(attrs_map, :"http.route")
-  end
-
-  test "ignored route should not geneate span" do
+  test "cowboy creates span for health check with plug dispatch name on success" do
     assert {200, _headers, _body} = request(:get, "/health", [{"mode", "success"}])
 
-    refute_receive {:span, span(attributes: _attrs)}, 5000
+    assert_receive {:span, span(name: "GET /health", attributes: attrs)}, 5000
+    attrs_map = elem(attrs, 4)
+
+    assert 200 == Map.get(attrs_map, :"http.response.status_code")
+    assert "/health" == Map.get(attrs_map, :"url.path")
+  end
+
+  test "sets error status on health check http error" do
+    assert {500, _headers, _body} = request(:get, "/health", [{"mode", "fail"}])
+
+    assert_receive {:span, span(name: "GET /health", attributes: attrs, status: span_status)}, 5000
+    attrs_map = elem(attrs, 4)
+
+    assert 500 == Map.get(attrs_map, :"http.response.status_code")
+    assert "/health" == Map.get(attrs_map, :"url.path")
+    assert status(code: :error, message: _) = span_status
+  end
+
+  test "records exceptions on health check crash" do
+    assert {500, _headers, _body} = request(:get, "/health", [{"mode", "error"}])
+
+    assert_receive {:span, span(name: "GET /health", attributes: attrs, events: events)}, 5000
+    attrs_map = elem(attrs, 4)
+
+    assert 500 == Map.get(attrs_map, :"http.response.status_code")
+    assert "/health" == Map.get(attrs_map, :"url.path")
+    event_extracted = List.first(elem(events, 5))
+    assert event(name: :exception, attributes: _) = event_extracted
   end
 
   defp base_url do
